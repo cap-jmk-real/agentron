@@ -69,6 +69,20 @@ function runPrebuildInstall(betterSqlite3Dir, prebuildBin, electronVersion) {
   });
 }
 
+/** macOS/linux runners have toolchain; Windows CI runs this step before MSVC. */
+function runElectronRebuildFallback() {
+  console.log("prebuild-install unavailable; falling back to electron-rebuild...");
+  execSync("pnpm exec electron-rebuild -f -w better-sqlite3", {
+    cwd: desktopDir,
+    stdio: "inherit",
+  });
+}
+
+function isNoPrebuildError(err) {
+  const message = err && err.message ? String(err.message) : String(err);
+  return message.includes("No prebuilt binaries found");
+}
+
 function main() {
   const electronVersion = getElectronVersion();
   const betterSqlite3Dir = getBetterSqlite3Dir();
@@ -94,6 +108,10 @@ function main() {
     } catch (err) {
       const message = err && err.message ? String(err.message) : String(err);
       const busy = message.includes("EBUSY") || message.includes("resource busy");
+      if (process.platform !== "win32" && isNoPrebuildError(err)) {
+        runElectronRebuildFallback();
+        return;
+      }
       if (attempt >= maxAttempts || (process.platform !== "win32" && !busy)) {
         throw err;
       }
