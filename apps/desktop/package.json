@@ -27,6 +27,7 @@
     "electron-updater": "^6.3.9"
   },
   "devDependencies": {
+    "typescript": "5.9.3",
     "@electron/get": "^2.0.0",
     "@electron/rebuild": "^4.0.0",
     "electron": "40.2.1",

@@ -13,6 +13,7 @@
     "drizzle-orm": "0.45.1"
   },
   "devDependencies": {
-    "@types/better-sqlite3": "7.6.12"
+    "@types/better-sqlite3": "7.6.12",
+    "typescript": "5.9.3"
   }
 }
