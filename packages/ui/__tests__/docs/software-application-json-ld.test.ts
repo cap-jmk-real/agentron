@@ -11,6 +11,10 @@ describe("buildSoftwareApplicationJsonLd", () => {
     expect(jsonLd.downloadUrl).toContain("github.com/cap-jmk-real/agentron/releases");
     expect(jsonLd.offers.price).toBe("0");
     expect(jsonLd.image).toBe("https://docs.agentron.rocks/apple-touch-icon.png");
+    expect(jsonLd.license).toBe("https://opensource.org/licenses/MIT");
+    expect(jsonLd.description).toMatch(/Ollama/i);
+    expect(jsonLd.description).toMatch(/local-first/i);
+    expect(jsonLd.featureList).toMatch(/Ollama/i);
   });
 
   it("prefixes image URL when BASE_PATH is set", () => {

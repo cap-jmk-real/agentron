@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Space_Grotesk, Space_Mono } from "next/font/google";
 import { Layout, Navbar, Footer, ThemeSwitch } from "nextra-theme-docs";
 import { getPageMap } from "nextra/page-map";
+import { DOCS_SITE_URL } from "../lib/docs-site";
 import { buildSoftwareApplicationJsonLd } from "../lib/software-application-json-ld";
 import "./globals.css";
 
@@ -19,7 +20,7 @@ const spaceMono = Space_Mono({
 });
 
 const basePath = (process.env.BASE_PATH || "").replace(/\/+$/, "");
-const siteUrl = "https://docs.agentron.rocks";
+const siteUrl = DOCS_SITE_URL;
 const defaultDescription =
   "Agentron by Julian M. Kleber. Local AI agent orchestration and workflow automation. Self-hosted, privacy-first multi-agent design and execution.";
 

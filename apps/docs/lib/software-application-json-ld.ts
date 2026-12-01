@@ -1,4 +1,6 @@
-const SITE_URL = "https://docs.agentron.rocks";
+import { DOCS_SITE_URL } from "./docs-site";
+
+const SITE_URL = DOCS_SITE_URL;
 const RELEASES_URL = "https://github.com/cap-jmk-real/agentron/releases";
 
 /** Matches root / desktop package version at release time (see `npm run release:bump`). */
@@ -23,6 +25,7 @@ export type SoftwareApplicationJsonLd = {
     priceCurrency: string;
     url: string;
   };
+  featureList: string;
   author: {
     "@type": "Person";
     name: string;
@@ -42,11 +45,12 @@ export function buildSoftwareApplicationJsonLd(basePath = ""): SoftwareApplicati
     applicationCategory: "DeveloperApplication",
     operatingSystem: "Windows, macOS, Linux",
     description:
-      "Local-first AI agent orchestration and workflow automation. Design multi-agent workflows, chat assistants, RAG, and heap specialists on your own infrastructure.",
+      "MIT-licensed, local-first AI agent orchestration and workflow automation with Ollama and on-device models. Design multi-agent workflows, chat assistants, RAG, and heap specialists on your own infrastructure.",
     url: SITE_URL,
     downloadUrl: RELEASES_URL,
     softwareVersion: AGENTRON_SOFTWARE_VERSION,
     license: "https://opensource.org/licenses/MIT",
+    featureList: "Local-first AI, Ollama integration, multi-agent workflows, RAG, MIT license",
     image: imagePath.startsWith("http") ? imagePath : `${SITE_URL}${imagePath}`,
     offers: {
       "@type": "Offer",

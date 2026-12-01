@@ -1,7 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
-const CONTENT_DIR = path.join(process.cwd(), "content");
+const CONTENT_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "content");
 
 /** Static export paths for all MDX pages (trailing slash, matches next.config trailingSlash). */
 export function getDocsRoutes(): string[] {

@@ -1,8 +1,7 @@
 import type { MetadataRoute } from "next";
+import { DOCS_SITE_URL } from "../lib/docs-site";
 
 export const dynamic = "force-static";
-
-const SITE_URL = "https://docs.agentron.rocks";
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -10,6 +9,6 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: "*",
       allow: "/",
     },
-    sitemap: `${SITE_URL}/sitemap.xml`,
+    sitemap: `${DOCS_SITE_URL}/sitemap.xml`,
   };
 }
