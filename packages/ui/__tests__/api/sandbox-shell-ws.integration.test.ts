@@ -11,7 +11,7 @@ import WebSocket from "ws";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const UI_ROOT = path.resolve(__dirname, "../..");
 
-const SERVER_READY_MS = 120_000;
+const SERVER_READY_MS = process.platform === "win32" ? 180_000 : 120_000;
 const WS_CASE_MS = 20_000;
 
 function pickPort(): number {
@@ -93,9 +93,12 @@ describe("sandbox-shell WebSocket via next-ws (next dev)", () => {
   let logs: string[] = [];
 
   beforeAll(async () => {
+    const useShell = process.platform === "win32";
+    const devCmd = useShell ? "pnpm.cmd" : "pnpm";
     const out = collectProcessOutput(
-      (proc = spawn("pnpm", ["run", "dev"], {
+      (proc = spawn(devCmd, ["run", "dev"], {
         cwd: UI_ROOT,
+        shell: useShell,
         env: {
           ...process.env,
           CI: "true",
