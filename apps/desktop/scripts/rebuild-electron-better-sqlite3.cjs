@@ -3,12 +3,23 @@
  * CI runs this before Visual Studio is installed on Windows; electron-rebuild -f
  * would force node-gyp and fail without MSVC. prebuild-install uses GitHub
  * release assets (see better-sqlite3 v12.6.2 electron-v* tarballs).
+ *
+ * On Windows, coverage tests may still hold a handle on better_sqlite3.node;
+ * retry unlink + prebuild-install when prebuild-install reports EBUSY.
  */
+const fs = require("fs");
 const path = require("path");
 const { execSync } = require("child_process");
 
 const desktopDir = path.resolve(__dirname, "..");
 const repoRoot = path.resolve(desktopDir, "..", "..");
+
+const WIN32_MAX_ATTEMPTS = 12;
+const WIN32_RETRY_MS = 5000;
+
+function sleep(ms) {
+  execSync(`node -e "setTimeout(()=>{}, ${ms})"`, { stdio: "ignore" });
+}
 
 function getElectronVersion() {
   const electronPkg = require.resolve("electron/package.json", { paths: [desktopDir, repoRoot] });
@@ -23,6 +34,39 @@ function getBetterSqlite3Dir() {
     path.join(repoRoot, "packages", "ui"),
   ];
   return path.dirname(require.resolve("better-sqlite3/package.json", { paths: resolvePaths }));
+}
+
+function tryUnlinkBuiltNode(betterSqlite3Dir) {
+  const nodePath = path.join(betterSqlite3Dir, "build", "Release", "better_sqlite3.node");
+  if (!fs.existsSync(nodePath)) return;
+  const attempts = process.platform === "win32" ? 8 : 1;
+  for (let i = 0; i < attempts; i++) {
+    try {
+      fs.unlinkSync(nodePath);
+      return;
+    } catch (err) {
+      if (i === attempts - 1) throw err;
+      if (err && (err.code === "EBUSY" || err.code === "EPERM")) {
+        sleep(2000);
+        continue;
+      }
+      throw err;
+    }
+  }
+}
+
+function runPrebuildInstall(betterSqlite3Dir, prebuildBin, electronVersion) {
+  execSync(`node "${prebuildBin}"`, {
+    cwd: betterSqlite3Dir,
+    stdio: "inherit",
+    env: {
+      ...process.env,
+      npm_config_runtime: "electron",
+      npm_config_target: electronVersion,
+      npm_config_disturl: "https://electronjs.org/headers",
+      npm_config_arch: process.env.npm_config_arch || process.arch,
+    },
+  });
 }
 
 function main() {
@@ -40,17 +84,25 @@ function main() {
     betterSqlite3Dir
   );
 
-  execSync(`node "${prebuildBin}"`, {
-    cwd: betterSqlite3Dir,
-    stdio: "inherit",
-    env: {
-      ...process.env,
-      npm_config_runtime: "electron",
-      npm_config_target: electronVersion,
-      npm_config_disturl: "https://electronjs.org/headers",
-      npm_config_arch: process.env.npm_config_arch || process.arch,
-    },
-  });
+  const maxAttempts = process.platform === "win32" ? WIN32_MAX_ATTEMPTS : 1;
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      tryUnlinkBuiltNode(betterSqlite3Dir);
+      runPrebuildInstall(betterSqlite3Dir, prebuildBin, electronVersion);
+      return;
+    } catch (err) {
+      const message = err && err.message ? String(err.message) : String(err);
+      const busy = message.includes("EBUSY") || message.includes("resource busy");
+      if (attempt >= maxAttempts || (process.platform !== "win32" && !busy)) {
+        throw err;
+      }
+      console.warn(
+        `prebuild-install attempt ${attempt}/${maxAttempts} failed (${message}), retrying in ${WIN32_RETRY_MS}ms...`
+      );
+      sleep(WIN32_RETRY_MS);
+    }
+  }
 }
 
 main();
