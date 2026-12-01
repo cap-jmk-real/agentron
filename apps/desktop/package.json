@@ -20,7 +20,7 @@
     "prepare:standalone": "node scripts/prepare-standalone.cjs",
     "rebuild:standalone-native": "node scripts/rebuild-standalone-native.cjs",
     "dist": "pnpm run clean:release && pnpm run prepare-icon && pnpm run prepare:standalone && pnpm run rebuild:standalone-native && pnpm exec electron-builder --publish never",
-    "rebuild:electron": "electron-rebuild -f -w better-sqlite3"
+    "rebuild:electron": "node scripts/rebuild-electron-better-sqlite3.cjs"
   },
   "dependencies": {
     "@agentron-studio/core": "file:../../packages/core",

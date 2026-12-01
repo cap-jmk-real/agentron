@@ -8,6 +8,9 @@ vi.mock("node:child_process", async (importOriginal) => {
   return { ...mod, spawn: vi.fn(mod.spawn) };
 });
 
+/** Windows CI runners can take >20s to spawn cmd.exe under load (e.g. after next-ws integration). */
+const spawnIntegrationTimeoutMs = platform() === "win32" ? 60_000 : 20_000;
+
 describe("shell-exec", () => {
   describe("splitShellCommands", () => {
     it("splits on && and returns non-empty parts", () => {
@@ -68,23 +71,31 @@ describe("shell-exec", () => {
   });
 
   describe("runShellCommand", () => {
-    it("runs simple command and returns stdout, stderr, exitCode", async () => {
-      const out = await runShellCommand("echo hello");
-      expect(out).toHaveProperty("stdout");
-      expect(out).toHaveProperty("stderr");
-      expect(out).toHaveProperty("exitCode");
-      expect(typeof out.stdout).toBe("string");
-      expect(typeof out.stderr).toBe("string");
-      expect(typeof out.exitCode).toBe("number");
-      expect(out.stdout.trim()).toContain("hello");
-      expect(out.exitCode).toBe(0);
-    }, 20000);
+    it(
+      "runs simple command and returns stdout, stderr, exitCode",
+      async () => {
+        const out = await runShellCommand("echo hello");
+        expect(out).toHaveProperty("stdout");
+        expect(out).toHaveProperty("stderr");
+        expect(out).toHaveProperty("exitCode");
+        expect(typeof out.stdout).toBe("string");
+        expect(typeof out.stderr).toBe("string");
+        expect(typeof out.exitCode).toBe("number");
+        expect(out.stdout.trim()).toContain("hello");
+        expect(out.exitCode).toBe(0);
+      },
+      spawnIntegrationTimeoutMs
+    );
 
-    it("returns exitCode 0 for successful command", async () => {
-      const out = await runShellCommand("echo 0");
-      expect(out.exitCode).toBe(0);
-      expect(out.stdout.trim()).toContain("0");
-    }, 20000);
+    it(
+      "returns exitCode 0 for successful command",
+      async () => {
+        const out = await runShellCommand("echo 0");
+        expect(out.exitCode).toBe(0);
+        expect(out.stdout.trim()).toContain("0");
+      },
+      spawnIntegrationTimeoutMs
+    );
 
     it("uses sh -c on non-Windows (Unix path)", async () => {
       if (platform() === "win32") return;
@@ -93,12 +104,16 @@ describe("shell-exec", () => {
       expect(out.stdout.trim()).toContain("unix");
     });
 
-    it("returns non-zero exitCode when command fails or fails to spawn", async () => {
-      const out = await runShellCommand("nonexistent-executable-name-12345");
-      expect(out.exitCode).not.toBe(0);
-      expect(typeof out.stdout).toBe("string");
-      expect(typeof out.stderr).toBe("string");
-    }, 20000);
+    it(
+      "returns non-zero exitCode when command fails or fails to spawn",
+      async () => {
+        const out = await runShellCommand("nonexistent-executable-name-12345");
+        expect(out.exitCode).not.toBe(0);
+        expect(typeof out.stdout).toBe("string");
+        expect(typeof out.stderr).toBe("string");
+      },
+      spawnIntegrationTimeoutMs
+    );
 
     it.skipIf(process.platform !== "win32")(
       "splitShellCommands uses Windows separators when platform is win32",
