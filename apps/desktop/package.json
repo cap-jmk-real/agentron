@@ -1,6 +1,6 @@
 {
   "name": "@agentron-studio/desktop",
-  "version": "0.1.9",
+  "version": "0.1.10",
   "private": true,
   "description": "Local-first desktop app for designing and running AI agents.",
   "author": "Julian M. Kleber <julian.m.kleber@gmail.com>",
@@ -20,13 +20,14 @@
     "prepare:standalone": "node scripts/prepare-standalone.cjs",
     "rebuild:standalone-native": "node scripts/rebuild-standalone-native.cjs",
     "dist": "pnpm run clean:release && pnpm run prepare-icon && pnpm run prepare:standalone && pnpm run rebuild:standalone-native && pnpm exec electron-builder --publish never",
-    "rebuild:electron": "electron-rebuild -f -w better-sqlite3"
+    "rebuild:electron": "node scripts/rebuild-electron-better-sqlite3.cjs"
   },
   "dependencies": {
     "@agentron-studio/core": "file:../../packages/core",
     "electron-updater": "^6.3.9"
   },
   "devDependencies": {
+    "typescript": "5.9.3",
     "@electron/get": "^2.0.0",
     "@electron/rebuild": "^4.0.0",
     "electron": "40.2.1",
