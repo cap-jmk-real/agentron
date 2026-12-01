@@ -4,7 +4,7 @@ const SITE_URL = DOCS_SITE_URL;
 const RELEASES_URL = "https://github.com/cap-jmk-real/agentron/releases";
 
 /** Matches root / desktop package version at release time (see `npm run release:bump`). */
-export const AGENTRON_SOFTWARE_VERSION = "0.1.9";
+export const AGENTRON_SOFTWARE_VERSION = "0.1.10";
 
 export type SoftwareApplicationJsonLd = {
   "@context": "https://schema.org";
